@@ -1,0 +1,29 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace shoppingListOH.Models
+{
+    public class Category
+    {
+        public string Name { get; set; }
+        public ObservableCollection<Product> Products { get; set; }
+        public Category()
+        {
+            // parameterless constructor for serialization
+            Products = new ObservableCollection<Product>();
+        }
+        public Category(string name)
+        {
+            Name = name;
+            Products = new ObservableCollection<Product>();
+        }
+        public void AddProduct(Product product)
+        {
+            Products.Add(product);
+        }
+    }
+}

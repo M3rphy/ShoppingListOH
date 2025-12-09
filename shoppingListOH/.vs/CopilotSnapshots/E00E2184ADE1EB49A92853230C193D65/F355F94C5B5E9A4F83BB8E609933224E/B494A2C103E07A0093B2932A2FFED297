@@ -1,0 +1,110 @@
+﻿using shoppingListOH.ViewModels;
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Xml;
+using System.Xml.Linq;
+using System.IO;
+using Microsoft.Maui.Graphics;
+using Microsoft.Maui.Storage;
+
+namespace shoppingListOH.Models
+{
+    public class List
+    {
+        public ObservableCollection<CategoryViewModel> Categories { get; set; } = new();
+        public ObservableCollection<string> ShopsList { get; set; } = new();
+        private string path = Path.Combine(FileSystem.AppDataDirectory, "List.xml");
+        public List()
+        {
+
+        }
+
+        public async Task Save()
+        {
+            try
+            {
+                Trace.WriteLine("Saving list to XML...");
+
+                var doc = new XDocument(
+                    new XElement("categories",
+                        from category in Categories
+                        select new XElement("category",
+                            new XAttribute("name", category.Name),
+                            from product in category.Products
+                            select new XElement("product",
+                                new XAttribute("name", product.Name),
+                                new XAttribute("Quantifier", product.Quantifier),
+                                new XAttribute("amount", product.Amount),
+                                new XAttribute("isBought", product.IsBought),
+                                new XAttribute("isBoughtShopView", product.IsBoughtShopView),
+                                new XAttribute("optional", product.IsOptional),
+                                new XAttribute("color", product.ProductColor.ToHex())
+                            )
+                        )
+                    )
+                );
+
+                // Ensure directory exists
+                var directory = Path.GetDirectoryName(path);
+                if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
+                    Directory.CreateDirectory(directory);
+
+                await File.WriteAllTextAsync(path, doc.ToString());
+            }
+            catch (Exception ex)
+            {
+                Trace.WriteLine($"Error saving list: {ex}");
+            }
+        }
+
+        public async Task Load()
+        {
+            try
+            {
+                Trace.WriteLine("Loading list from XML...");
+                if (!File.Exists(path))
+                {
+                    // No saved file - keep default categories
+                    return;
+                }
+
+                XDocument doc = XDocument.Load(path);
+                var categoryElements = doc.Root.Elements("category");
+                Categories.Clear();
+
+                foreach (var catElem in categoryElements)
+                {
+                    string catName = catElem.Attribute("name")?.Value ?? string.Empty;
+                    CategoryViewModel category = new CategoryViewModel(catName);
+                    var productElements = catElem.Elements("product");
+                    foreach (var prodElem in productElements)
+                    {
+                        string prodName = prodElem.Attribute("name")?.Value ?? string.Empty;
+                        string quantifier = prodElem.Attribute("Quantifier")?.Value ?? "szt.";
+                        int amount = int.TryParse(prodElem.Attribute("amount")?.Value, out var a) ? a : 1;
+                        bool isBought = bool.TryParse(prodElem.Attribute("isBought")?.Value, out var b) && b;
+                        bool isBoughtShopView = bool.TryParse(prodElem.Attribute("isBoughtShopView")?.Value, out var sb) && sb;
+                        bool optional = bool.TryParse(prodElem.Attribute("optional")?.Value, out var o) && o;
+                        string colorHex = prodElem.Attribute("color")?.Value ?? "#FFFFFFFF";
+                        ProductViewModel product = new ProductViewModel(prodName, quantifier, amount,optional, category,this)
+                        {
+                            IsBought = isBought,
+                            ProductColor = Color.FromHex(colorHex)
+                        };
+                        category.Products.Add(product);
+                    }
+                    Categories.Add(category);
+                }
+            }
+            catch (Exception ex)
+            {
+                Trace.WriteLine($"Error loading list: {ex}");
+            }
+        }
+    }
+}

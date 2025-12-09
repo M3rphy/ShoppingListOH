@@ -1,0 +1,33 @@
+﻿using System;
+using System.Diagnostics;
+
+namespace shoppingListOH
+{
+    public partial class App : Application
+    {
+        public App()
+        {
+            InitializeComponent();
+
+            MainPage = new AppShell();
+        }
+
+        protected override void OnSleep()
+        {
+            base.OnSleep();
+            try
+            {
+                var currentPage = Shell.Current?.CurrentPage;
+                if (currentPage?.BindingContext is ViewModels.ListViewModel vm)
+                {
+                    vm.SaveListCommand?.Execute(null);
+                    Trace.WriteLine("Auto-save triggered on OnSleep.");
+                }
+            }
+            catch (Exception ex)
+            {
+                Trace.WriteLine($"Error during auto-save in OnSleep: {ex}");
+            }
+        }
+    }
+}

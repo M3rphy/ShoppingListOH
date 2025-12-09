@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:ViewModels="clr-namespace:shoppingListOH.ViewModels"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:behaviors="clr-namespace:CommunityToolkit.Maui.Behaviors;assembly=CommunityToolkit.Maui"
+             x:Class="shoppingListOH.Views.ProductView">
+
+    <Border Stroke="Gray" StrokeThickness="1" Padding="8">
+
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,auto,auto,auto">
+
+            <CheckBox x:Name="ChkDate"
+                Grid.Column="0"
+                IsChecked="{Binding IsBought}">
+                <CheckBox.Behaviors>
+                    <behaviors:EventToCommandBehavior
+                                EventName="CheckedChanged"
+                                Command="{Binding SelectDateCommand}"/>
+                </CheckBox.Behaviors>
+            </CheckBox>
+
+            <Label Grid.Column="1"
+                   Text="{Binding Name}"
+                   TextColor="{Binding ProductColor}"
+
+                   />
+            <Label Grid.Column="2"
+                   Text="{Binding IsOptionalText}"
+                   TextColor="Gray"
+                   />
+
+            <Label Grid.Column="3"
+                   Text="{Binding Quantifier}"/>
+
+            <Entry Grid.Column="4"
+                   WidthRequest="60"
+                   Keyboard="Numeric"
+                   Text="{Binding Amount}" />
+
+            <Button Grid.Column="5"
+                    Text="+"
+                    Command="{Binding IncreaseQuantityCommand}" />
+
+            <Button Grid.Column="6"
+                    Text="-"
+                    Command="{Binding DecreaseQuantityCommand}" />
+
+            <Button Grid.Column="7"
+                    Text="🗑"
+                    Command="{Binding DeleteProductCommand}" />
+
+        </Grid>
+    </Border>
+</ContentView>

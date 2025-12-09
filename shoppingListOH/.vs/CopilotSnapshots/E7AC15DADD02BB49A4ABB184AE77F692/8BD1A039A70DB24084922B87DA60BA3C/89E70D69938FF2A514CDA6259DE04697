@@ -1,0 +1,109 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.ComponentModel;
+using shoppingListOH.Models;
+using shoppingListOH.ViewModels;
+using System.Diagnostics;
+
+
+
+namespace shoppingListOH.ViewModels
+{
+    public partial class ProductViewModel : ObservableObject
+    {
+        
+        public Product _product;
+        public ListViewModel _parent;
+
+        public string Name
+        {
+            get =>_product.Name;
+            set
+            {
+                if (_product.Name != value)
+                {
+                    _product.Name = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+        public string Quantifier
+        {
+            get => _product.Quantifier;
+            set
+            {
+                if (_product.Quantifier != value)
+                {
+                    _product.Quantifier = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        public bool IsBought
+        {
+            get => _product.IsBought;
+            set
+            {
+                _product.IsBought = value;
+                OnPropertyChanged();
+                IsBoughtChanged?.Invoke(this, EventArgs.Empty);
+            }
+        }
+
+        public int Amount
+        {
+            get => _product.Amount;
+            set
+            {
+                _product.Amount = value;
+                OnPropertyChanged();
+            }
+        }
+        public event EventHandler? IsBoughtChanged;
+
+        public IRelayCommand IncreaseQuantityCommand { get; set; }
+        public IRelayCommand DecreaseQuantityCommand { get; set; }
+        public IRelayCommand DeleteProductCommand { get; set; }
+
+        public ProductViewModel(string name, string unit, int amount , ListViewModel parent)
+        {
+            _parent = parent;
+            _product = new Product(name,unit,amount);
+            IncreaseQuantityCommand = new RelayCommand(() =>
+            {
+                Amount++;
+                OnPropertyChanged(nameof(Amount));
+            });
+            DecreaseQuantityCommand = new RelayCommand(() =>
+            {
+                if (Amount > 1)
+                    Amount--;
+                OnPropertyChanged(nameof(Amount));
+            });
+            DeleteProductCommand = new RelayCommand(() =>
+            {
+                _parent.Products.Remove(this);
+            });
+            
+        }
+        [RelayCommand]
+        async Task SelectDateAsync(object s)
+        {
+            try
+            {
+                bool state = (bool)s;
+                IsBought = state;
+
+            }
+            catch (Exception ex)
+            {
+                return;
+            }
+        }
+    }
+}

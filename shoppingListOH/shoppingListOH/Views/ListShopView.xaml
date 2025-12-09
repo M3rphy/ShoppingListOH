@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:ViewModel="clr-namespace:shoppingListOH.ViewModels"
+             xmlns:views="clr-namespace:shoppingListOH.Views"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:behaviors="clr-namespace:CommunityToolkit.Maui.Behaviors;assembly=CommunityToolkit.Maui"
+             x:Class="shoppingListOH.Views.ListShopView"
+             Title="ListShopView">
+    <ContentPage.BindingContext>
+        <ViewModel:ListViewModel/>
+    </ContentPage.BindingContext>
+    
+    <VerticalStackLayout>
+        <HorizontalStackLayout>
+            <Button x:Name="GoToFormButton"
+            Text="←"
+            Command="{Binding GoToFormCommand}"/>
+        <Grid ColumnDefinitions="*,*">
+            <Picker Title="sklepy"
+            ItemsSource="{Binding ShopsList}"
+            SelectedItem="{Binding SelectedShop}"
+            Grid.Column="1"
+            Grid.Row="2"
+            WidthRequest="400"/>
+            <Button x:Name="SortByShop"
+             Text="sortuj po nazwie"
+             Command="{Binding SortByShopCommand}"/>
+        </Grid>
+        
+        <Button x:Name="SortByName"
+            Text="sortuj po nazwie"
+            Command="{Binding SortByNameCommand}"/>
+        <Button x:Name="SortByAmount"
+            Text="sortuj po ilości"
+            Command="{Binding SortByAmountCommand}"/>
+         </HorizontalStackLayout>
+                    <CollectionView ItemsSource="{Binding AllProducts}" >
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" IsVisible="{Binding IsBoughtShopView}">
+                                    <CheckBox x:Name="ChkDate"
+                                        Grid.Column="0"
+                                        IsChecked="{Binding IsBought}">
+                                        <CheckBox.Behaviors>
+                                            <behaviors:EventToCommandBehavior
+                                            EventName="CheckedChanged"
+                                            Command="{Binding SelectDateCommand}"/>
+                                        </CheckBox.Behaviors>
+                                    </CheckBox>
+                                    <Label Grid.Column="1"
+                                    Text="{Binding Name}"
+                                    TextColor="{Binding ProductColor}"/>
+                                    <Label Grid.Column="2"
+                                    Text="{Binding IsOptionalText}"
+                                    TextColor="Gray"
+                                    />
+                                    <Label Grid.Column="3"
+                                    Text="{Binding Quantifier}"/>
+                                    <Label Grid.Column="4" 
+                                    Text="{Binding Amount}" />
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+        
+                
+    </VerticalStackLayout>
+</ContentPage>

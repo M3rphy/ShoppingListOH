@@ -1,0 +1,224 @@
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using shoppingListOH.Models;
+using System.Diagnostics;
+using System.Collections.Specialized;
+using System.Threading;
+
+namespace shoppingListOH.ViewModels
+{
+    public partial class ListViewModel : ObservableObject
+    {
+        public static ListViewModel Current { get; private set; }
+
+        private List _list = new();
+
+        public ObservableCollection<Category> Categories { get; set; } = new();
+
+        public Category SelectedCategory 
+        { 
+            get => _selectedCategory; 
+            set
+            {
+                if(_selectedCategory != value) {
+                    _selectedCategory = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+        public Category _selectedCategory;
+        public string SelectedQuantifier 
+        { 
+            get => _selectedQuantifier;
+            set
+            {
+                if (_selectedQuantifier != value) {
+                    _selectedQuantifier = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+        private string _selectedQuantifier;
+        public string ProductName { get; set; } = "";
+        public int ProductAmount { get; set; } =1;
+
+        public ObservableCollection<string> QuantifiersList { get; set; } = new()
+        {
+            "szt.",
+            "kg",
+            "g",
+            "l",
+            "ml",
+            "opak.",
+            "paczka"
+        };
+        public IRelayCommand AddProductCommand { get; }
+        public IRelayCommand AddAmountCommand { get; }
+        public IRelayCommand SubAmountCommand { get; }
+
+        
+        public IRelayCommand<Category> SortCategoryCommand { get; }
+        public IRelayCommand<Category> ClearCategoryCommand { get; }
+        public IRelayCommand SaveListCommand { get; }
+
+        private readonly SemaphoreSlim _saveLock = new(1,1);
+
+        public ListViewModel()
+        {
+            Current = this;
+
+            SelectedQuantifier = QuantifiersList.FirstOrDefault();
+
+            Categories = _list.Categories ?? new ObservableCollection<Category>();
+            RegisterCategoryHandlers();
+            SelectedCategory = Categories.FirstOrDefault();
+
+            AddProductCommand = new RelayCommand(AddProduct);
+            AddAmountCommand = new RelayCommand(() => {
+                ProductAmount++;
+                Trace.WriteLine(ProductAmount);
+                OnPropertyChanged(nameof(ProductAmount));
+            });
+            SubAmountCommand = new RelayCommand(() => 
+            { 
+                if(ProductAmount >1)
+                    ProductAmount--; 
+                Trace.WriteLine(ProductAmount); 
+                OnPropertyChanged(nameof(ProductAmount)); 
+            });
+            SaveListCommand = new RelayCommand(async () => await SaveAsync());
+
+            SortCategoryCommand = new RelayCommand<Category>(SortCategory);
+            ClearCategoryCommand = new RelayCommand<Category>(ClearCategory);
+
+            _ = LoadAsync();
+        }
+
+        private async Task LoadAsync()
+        {
+            try
+            {
+                await _list.Load();
+                if (_list.Categories != null)
+                {
+                    UnregisterCategoryHandlers();
+                    Categories = _list.Categories;
+                    RegisterCategoryHandlers();
+                    OnPropertyChanged(nameof(Categories));
+                    SelectedCategory = Categories.FirstOrDefault();
+                    OnPropertyChanged(nameof(SelectedCategory));
+                }
+            }
+            catch (Exception ex)
+            {
+                Trace.WriteLine(ex);
+            }
+        }
+
+        public async Task SaveAsync()
+        {
+            await _saveLock.WaitAsync();
+            try
+            {
+                await _list.Save();
+                Trace.WriteLine("List saved (auto-save).");
+            }
+            catch (Exception ex)
+            {
+                Trace.WriteLine($"Error saving list: {ex}");
+            }
+            finally
+            {
+                _saveLock.Release();
+            }
+        }
+
+        async public void AddProduct()
+        {
+            
+            if (ProductName == "")
+            {
+                await App.Current.MainPage.DisplayAlert("Error","Podaj nazwe produktu","OK");
+                return;
+            }
+            _selectedCategory.AddProduct(new ProductViewModel(ProductName, _selectedQuantifier, ProductAmount, _selectedCategory));
+            // save after adding
+            await SaveAsync();
+        }
+
+        private void SortCategory(Category category)
+        {
+            if (category == null || category.Products == null) return;
+            var collection = category.Products;
+            var sorted = collection.OrderBy(p => p.IsBought).ToList();
+            for (int i =0; i < sorted.Count; i++)
+            {
+                var item = sorted[i];
+                var currentIndex = collection.IndexOf(item);
+                if (currentIndex != i && currentIndex >=0)
+                    collection.Move(currentIndex, i);
+            }
+        }
+
+        private void ClearCategory(Category category)
+        {
+            if (category == null || category.Products == null) return;
+            category.Products.Clear();
+            _ = SaveAsync();
+        }
+
+        private void RegisterCategoryHandlers()
+        {
+            if (Categories == null) return;
+            Categories.CollectionChanged += Categories_CollectionChanged;
+            foreach (var cat in Categories)
+                RegisterProductHandler(cat);
+        }
+
+        private void UnregisterCategoryHandlers()
+        {
+            if (Categories == null) return;
+            Categories.CollectionChanged -= Categories_CollectionChanged;
+            foreach (var cat in Categories)
+                if (cat.Products != null)
+                    cat.Products.CollectionChanged -= Products_CollectionChanged;
+        }
+
+        private void RegisterProductHandler(Category cat)
+        {
+            if (cat?.Products != null)
+                cat.Products.CollectionChanged += Products_CollectionChanged;
+        }
+
+        private void Categories_CollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
+        {
+            if (e.NewItems != null)
+            {
+                foreach (Category c in e.NewItems)
+                    RegisterProductHandler(c);
+            }
+            if (e.OldItems != null)
+            {
+                foreach (Category c in e.OldItems)
+                    if (c.Products != null)
+                        c.Products.CollectionChanged -= Products_CollectionChanged;
+            }
+
+            _ = SaveAsync();
+        }
+
+        private void Products_CollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
+        {
+            // items added/removed/changed in products collection
+            _ = SaveAsync();
+        }
+
+        
+    }
+}

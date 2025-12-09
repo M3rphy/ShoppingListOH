@@ -1,0 +1,63 @@
+is_global = true
+build_property.TargetFramework = net8.0-maccatalyst
+build_property.TargetPlatformMinVersion = 
+build_property.UsingMicrosoftNETSdkWeb = 
+build_property.ProjectTypeGuids = 
+build_property.InvariantGlobalization = 
+build_property.PlatformNeutralAssembly = 
+build_property.EnforceExtendedAnalyzerRules = 
+build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property.RootNamespace = shoppingListOH
+build_property.ProjectDir = C:\Users\merph\source\repos\shoppingListOH\shoppingListOH\
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = 
+build_property.EffectiveAnalysisLevelStyle = 8.0
+build_property.EnableCodeStyleSeverity = 
+
+[C:/Users/merph/source/repos/shoppingListOH/shoppingListOH/App.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = shoppingListOH.App.xaml
+build_metadata.AdditionalFiles.TargetPath = App.xaml
+build_metadata.AdditionalFiles.RelativePath = App.xaml
+
+[C:/Users/merph/source/repos/shoppingListOH/shoppingListOH/AppShell.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = shoppingListOH.AppShell.xaml
+build_metadata.AdditionalFiles.TargetPath = AppShell.xaml
+build_metadata.AdditionalFiles.RelativePath = AppShell.xaml
+
+[C:/Users/merph/source/repos/shoppingListOH/shoppingListOH/Resources/Styles/Colors.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = shoppingListOH.Resources.Styles.Colors.xaml
+build_metadata.AdditionalFiles.TargetPath = Resources\Styles\Colors.xaml
+build_metadata.AdditionalFiles.RelativePath = Resources\Styles\Colors.xaml
+
+[C:/Users/merph/source/repos/shoppingListOH/shoppingListOH/Resources/Styles/Styles.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = shoppingListOH.Resources.Styles.Styles.xaml
+build_metadata.AdditionalFiles.TargetPath = Resources\Styles\Styles.xaml
+build_metadata.AdditionalFiles.RelativePath = Resources\Styles\Styles.xaml
+
+[C:/Users/merph/source/repos/shoppingListOH/shoppingListOH/Views/CategoryView.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = shoppingListOH.Views.CategoryView.xaml
+build_metadata.AdditionalFiles.TargetPath = Views\CategoryView.xaml
+build_metadata.AdditionalFiles.RelativePath = Views\CategoryView.xaml
+
+[C:/Users/merph/source/repos/shoppingListOH/shoppingListOH/Views/ListPage.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = shoppingListOH.Views.ListPage.xaml
+build_metadata.AdditionalFiles.TargetPath = Views\ListPage.xaml
+build_metadata.AdditionalFiles.RelativePath = Views\ListPage.xaml
+
+[C:/Users/merph/source/repos/shoppingListOH/shoppingListOH/Views/ListShopView.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = shoppingListOH.Views.ListShopView.xaml
+build_metadata.AdditionalFiles.TargetPath = Views\ListShopView.xaml
+build_metadata.AdditionalFiles.RelativePath = Views\ListShopView.xaml
+
+[C:/Users/merph/source/repos/shoppingListOH/shoppingListOH/Views/ProductView.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = shoppingListOH.Views.ProductView.xaml
+build_metadata.AdditionalFiles.TargetPath = Views\ProductView.xaml
+build_metadata.AdditionalFiles.RelativePath = Views\ProductView.xaml

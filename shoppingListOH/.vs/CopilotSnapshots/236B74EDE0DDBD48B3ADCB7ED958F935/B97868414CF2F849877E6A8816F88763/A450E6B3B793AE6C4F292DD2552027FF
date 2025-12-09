@@ -1,0 +1,85 @@
+﻿using shoppingListOH.ViewModels;
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Xml;
+using System.Xml.Linq;
+
+namespace shoppingListOH.Models
+{
+    internal class List
+    {
+        public ObservableCollection<Category> Categories { get; set; }
+        string path = Path.Combine(FileSystem.AppDataDirectory, "List.xml");
+        public List()
+        {
+            Categories = new ObservableCollection<Category>
+            {
+                new Category("Owoce i warzywa"),
+                new Category("Nabiał"),
+                new Category("Mięso"),
+                new Category("Pieczywo"),
+                new Category("Słodycze"),
+                new Category("Napoje"),
+                new Category("Chemia"),
+                new Category("Inne")
+            };
+        }
+        public async Task Save()
+        {
+            Trace.WriteLine("Saving list to XML...");
+            XElement catElem = new XElement("categories");
+            foreach (var category in Categories)
+            {
+                XElement categoryElement = new XElement("category",
+                    new XAttribute("name", category.Name));
+                foreach (var product in category.Products)
+                {
+                    XElement productElement = new XElement("product",
+                        new XAttribute("name", product.Name),
+                        new XAttribute("Quantifier", product.Quantifier),
+                        new XAttribute("amount", product.Amount),
+                        new XAttribute("isBought", product.IsBought),
+                        new XAttribute("color", product.ProductColor.ToHex()));
+                    categoryElement.Add(productElement);
+                }
+                catElem.Add(categoryElement);
+            }
+        }
+        public async Task<ObservableCollection<Category>> Load()
+        {
+            Trace.WriteLine("Loading list from XML...");
+            if (!File.Exists(path))
+                return new ObservableCollection<Category>();
+            XDocument doc = XDocument.Load(path);
+            var categoryElements = doc.Root.Elements("category");
+            Categories.Clear();
+            foreach (var catElem in categoryElements)
+            {
+                string catName = catElem.Attribute("name").Value;
+                Category category = new Category(catName);
+                var productElements = catElem.Elements("product");
+                foreach (var prodElem in productElements)
+                {
+                    string prodName = prodElem.Attribute("name").Value;
+                    string quantifier = prodElem.Attribute("Quantifier").Value;
+                    int amount = int.Parse(prodElem.Attribute("amount").Value);
+                    bool isBought = bool.Parse(prodElem.Attribute("isBought").Value);
+                    string colorHex = prodElem.Attribute("color").Value;
+                    ProductViewModel product = new ProductViewModel(prodName, quantifier, amount, category)
+                    {
+                        IsBought = isBought,
+                        ProductColor = Color.FromHex(colorHex)
+                    };
+                    category.Products.Add(product);
+                }
+                Categories.Add(category);
+            }
+            return Categories;
+        }
+    }
+}

@@ -1,0 +1,32 @@
+﻿<ContentView
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:views="clr-namespace:shoppingListOH.Views"
+    xmlns:ViewModel="clr-namespace:shoppingListOH.ViewModels"
+    xmlns:models="clr-namespace:shoppingListOH.Models"
+    x:Class="shoppingListOH.Views.CategoryView"
+    x:DataType="models:Category">
+
+    <Border Stroke="Gray" StrokeThickness="1" Padding="8">
+        <VerticalStackLayout>
+            <Grid ColumnDefinitions="*,auto,auto" >
+                <Label Text="{Binding Name}" FontAttributes="Bold" FontSize="Medium" Grid.Column="0" />
+                <Button Text="Sort" Grid.Column="1"
+ Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.SortCategoryCommand}"
+ CommandParameter="{Binding .}" />
+                <Button Text="Clear" Grid.Column="2"
+ Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.ClearCategoryCommand}"
+ CommandParameter="{Binding .}" />
+            </Grid>
+            
+            <CollectionView ItemsSource="{Binding Products}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <views:ProductView />
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+        </VerticalStackLayout>
+    </Border>
+</ContentView>

@@ -1,0 +1,157 @@
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using shoppingListOH.Models;
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Collections.Specialized;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace shoppingListOH.ViewModels
+{
+    public class CategoryViewModel : ObservableObject
+    {
+        public Category _category;
+
+        public CategoryViewModel(string name)
+        {
+            _category = new Category(name);
+            HookCollection(_category.Products);
+        }
+
+        public CategoryViewModel(Category category)
+        {
+            _category = category ?? new Category();
+            HookCollection(_category.Products);
+        }
+
+        public string Name
+        {
+            get => _category.Name;
+            set
+            {
+                if (_category.Name != value)
+                {
+                    _category.Name = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        // Expose underlying collection (no public setter to avoid recursion)
+        public ObservableCollection<ProductViewModel> Products => _category.Products;
+
+        private void HookCollection(ObservableCollection<ProductViewModel> collection)
+        {
+            if (collection == null) return;
+            collection.CollectionChanged += Products_CollectionChanged;
+            foreach (var p in collection)
+            {
+                HookProduct(p);
+            }
+
+            // Ensure initial order
+            SortAllProducts();
+        }
+
+        private void UnhookCollection(ObservableCollection<ProductViewModel> collection)
+        {
+            if (collection == null) return;
+            collection.CollectionChanged -= Products_CollectionChanged;
+            foreach (var p in collection)
+            {
+                UnhookProduct(p);
+            }
+        }
+
+        private void HookProduct(ProductViewModel p)
+        {
+            if (p is INotifyPropertyChanged npc)
+            {
+                npc.PropertyChanged += Product_PropertyChanged;
+            }
+        }
+
+        private void UnhookProduct(ProductViewModel p)
+        {
+            if (p is INotifyPropertyChanged npc)
+            {
+                npc.PropertyChanged -= Product_PropertyChanged;
+            }
+        }
+
+        private void Products_CollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
+        {
+            if (e.NewItems != null)
+            {
+                foreach (ProductViewModel p in e.NewItems)
+                {
+                    HookProduct(p);
+                    MoveToSortedPosition(p);
+                }
+            }
+
+            if (e.OldItems != null)
+            {
+                foreach (ProductViewModel p in e.OldItems)
+                {
+                    UnhookProduct(p);
+                }
+            }
+        }
+
+        private void Product_PropertyChanged(object sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(ProductViewModel.IsBought))
+            {
+                var p = sender as ProductViewModel;
+                MoveToSortedPosition(p);
+            }
+        }
+
+        private void SortAllProducts()
+        {
+            // Ensure non-bought items are before bought items
+            var collection = _category.Products;
+            var sorted = collection.OrderBy(p => p.IsBought).ToList();
+            for (int i = 0; i < sorted.Count; i++)
+            {
+                var item = sorted[i];
+                var currentIndex = collection.IndexOf(item);
+                if (currentIndex != i && currentIndex >= 0)
+                {
+                    collection.Move(currentIndex, i);
+                }
+            }
+        }
+
+        private void MoveToSortedPosition(ProductViewModel item)
+        {
+            var collection = _category.Products;
+            if (collection == null || item == null) return;
+
+            var currentIndex = collection.IndexOf(item);
+            if (currentIndex < 0) return;
+
+            // desired index is the count of non-bought items excluding this item
+            int desiredIndex = collection.Count(p => !p.IsBought && !ReferenceEquals(p, item));
+
+            if (desiredIndex != currentIndex)
+            {
+                // Move will adjust other indexes automatically
+                collection.Move(currentIndex, desiredIndex);
+            }
+        }
+
+        // kept for compatibility if some code calls it directly
+        public void sortProductsByBought()
+        {
+            Trace.WriteLine("Sorting products by IsBought...");
+            SortAllProducts();
+        }
+
+    }
+}

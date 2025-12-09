@@ -1,0 +1,27 @@
+<ContentView IsVisible="{Binding IsVisible}"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:views="clr-namespace:shoppingListOH.Views"
+    xmlns:ViewModel="clr-namespace:shoppingListOH.ViewModels"
+    x:Class="shoppingListOH.Views.CategoryView"
+   >
+
+    <Border Stroke="Gray" StrokeThickness="1" Padding="8">
+        <VerticalStackLayout>
+            <Grid ColumnDefinitions="*,auto,auto" >
+                <Label Text="{Binding Name}" FontAttributes="Bold" FontSize="Medium" Grid.Column="0" />
+                <Label Text="{Binding Products.Count}" Grid.Column="1"/>
+                <Button Text="{Binding ExtendedText}" Command="{Binding IsExtendedCommand}" Grid.Column="4"/>
+            </Grid>
+
+            <CollectionView ItemsSource="{Binding Products}" IsVisible="{Binding IsExtended}" >
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <views:ProductView />
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+        </VerticalStackLayout>
+    </Border>
+</ContentView>

@@ -1,0 +1,125 @@
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using shoppingListOH.Models;
+using System.Diagnostics;
+
+namespace shoppingListOH.ViewModels
+{
+    public partial class ListViewModel : ObservableObject
+    {
+        public ObservableCollection<Category> Categories { get; set; } = new()
+        {
+            new Category("Owoce i warzywa"),
+            new Category("Nabiał"),
+            new Category("Mięso"),
+            new Category("Pieczywo"),
+            new Category("Słodycze"),
+            new Category("Napoje"),
+            new Category("Chemia"),
+            new Category("Inne")
+        };
+      
+        public Category SelectedCategory 
+        { 
+            get => _selectedCategory; 
+            set
+            {
+                if(_selectedCategory != value) {
+                    _selectedCategory = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+        public Category _selectedCategory;
+        public string SelectedQuantifier 
+        { 
+            get => _selectedQuantifier;
+            set
+            {
+                if (_selectedQuantifier != value) {
+                    _selectedQuantifier = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+        private string _selectedQuantifier;
+        public string ProductName { get; set; } = "";
+        public int ProductAmount { get; set; } = 1;
+
+        public ObservableCollection<string> QuantifiersList { get; set; } = new()
+        {
+            "szt.",
+            "kg",
+            "g",
+            "l",
+            "ml",
+            "opak.",
+            "paczka"
+        };
+        public IRelayCommand AddProductCommand { get; }
+        public IRelayCommand AddAmountCommand { get; }
+        public IRelayCommand SubAmountCommand { get; }
+
+
+        private readonly ShopListFileService _fileService = new();
+
+        public ListViewModel()
+        {
+            SelectedQuantifier = QuantifiersList.FirstOrDefault();
+            Trace.WriteLine(ProductAmount);
+            AddProductCommand = new RelayCommand(AddProduct);
+            AddAmountCommand = new RelayCommand(() => {
+                ProductAmount++;
+                Trace.WriteLine(ProductAmount);
+                OnPropertyChanged(nameof(ProductAmount));
+            });
+            SubAmountCommand = new RelayCommand(() => 
+            { 
+                if(ProductAmount > 1)
+                    ProductAmount--; 
+                Trace.WriteLine(ProductAmount); 
+                OnPropertyChanged(nameof(ProductAmount)); 
+            });
+        }
+
+        async public void AddProduct()
+        {
+            Trace.WriteLine(ProductName);
+            if (ProductName == "")
+            {
+                await App.Current.MainPage.DisplayAlert("Error","Podaj nazwe produktu","OK");
+                return;
+            }
+            _selectedCategory.AddProduct(new Product(ProductName, _selectedQuantifier, ProductAmount));
+        }
+
+
+
+        //[RelayCommand]
+        //void AddProduct(CategoryViewModel category)
+        //{
+        //    category.AddProduct(new Product("Nowy produkt", "szt."));
+        //}
+
+        //public void Save()
+        //{
+        //    var list = Categories.Select(c => c.Category).ToList();
+        //    _fileService.Save(list);
+        //}
+
+        //public void Load()
+        //{
+        //    var list = _fileService.Load();
+
+        //    Categories.Clear();
+        //    foreach (var cat in list)
+        //        Categories.Add(new CategoryViewModel(cat, this));
+        //}
+    }
+}

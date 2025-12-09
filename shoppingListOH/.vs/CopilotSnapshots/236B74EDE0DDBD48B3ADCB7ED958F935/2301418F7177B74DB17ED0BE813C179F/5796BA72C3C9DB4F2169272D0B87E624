@@ -1,0 +1,70 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:view="clr-namespace:shoppingListOH.Views"
+             xmlns:ViewModel="clr-namespace:shoppingListOH.ViewModels"
+             x:Class="shoppingListOH.Views.MainPage"
+             Title="MainPage">
+
+    <ScrollView VerticalScrollBarVisibility="Always">
+        <VerticalStackLayout Padding="10">
+
+            <Border Stroke="Aqua"
+                StrokeThickness="2"
+                Padding="10">
+                <Grid ColumnDefinitions="auto,auto,auto,auto,auto,*,*" RowDefinitions="*,*" ColumnSpacing="10">
+                    <Editor x:Name="ProductName"
+                        WidthRequest="400"
+                        Text="{Binding ProductName}"
+                        Grid.Column="0"
+                        Grid.RowSpan="2"/>
+                    <Button x:Name="AddButton"
+                        Text="+"
+                        Command="{Binding AddAmountCommand}"
+                        Grid.Column="1"/>
+                    <Button x:Name="SubButton"
+                        Text="-"
+                        Command="{Binding SubAmountCommand}"
+                        Grid.Column="1"
+                        Grid.Row="1"/>
+                    <Editor x:Name="ProductAmount"
+                        WidthRequest="100"
+                        Text="{Binding ProductAmount}"
+                        Grid.Column="2"
+                        Grid.RowSpan="2"/>
+                    <Picker Title="Jednostka"
+                        ItemsSource="{Binding QuantifiersList}"
+                        SelectedItem="{Binding SelectedQuantifier}"
+                        Grid.Column="3"
+                        Grid.RowSpan="2"
+                        WidthRequest="100"/>
+                    <Picker Title="Kategorie"
+                        ItemsSource="{Binding Categories}"
+                        ItemDisplayBinding="{Binding Name}"
+                        SelectedItem="{Binding SelectedCategory}"
+                        Grid.Column="4"
+                        Grid.RowSpan="2"
+                        WidthRequest="400"/>
+
+                    <Button x:Name="AddProductButton"
+                        Text="Dodaj Produkt"
+                        Command="{Binding AddProductCommand}"
+                        Grid.Column="5"
+                        Grid.RowSpan="2"/>
+                    <Button x:Name="SaveButton"
+                            Text="Zapisz"
+                            Command="{Binding SaveListCommand}"
+                            Grid.Column="6"/>
+                </Grid>
+            </Border>
+            <CollectionView ItemsSource="{Binding Categories}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <view:CategoryView/>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,93 @@
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using shoppingListOH.Models;
+using System;
+using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.Linq;
+
+namespace shoppingListOH.ViewModels
+{
+    public class CategoryViewModel : ObservableObject
+    {
+        public Category _category;
+        public bool IsExtended { 
+            get => _category.IsExtended;
+            set
+            {
+                if(_category.IsExtended != value)
+                {
+                    _category.IsExtended = value;
+                    OnPropertyChanged();
+                    OnPropertyChanged(nameof(ExtendedText));
+                }
+            }
+        }
+        public string ExtendedText
+        {
+            get => IsExtended ? "▼" : "►";
+            set
+            {
+                OnPropertyChanged();
+            }
+        }
+
+        public IRelayCommand SortCommand { get; set; }
+        public IRelayCommand ClearCommand { get; set; }
+        public IRelayCommand IsExtendedCommand { get; }
+
+        public CategoryViewModel(string name)
+        {
+            _category = new Category(name);
+
+            SortCommand = new RelayCommand(() =>
+            {
+                Trace.WriteLine("Sorting products by IsBought...");
+                var sorted = new ObservableCollection<ProductViewModel>(Products.OrderBy(p => p.IsBought));
+                Products = sorted;
+            });
+
+            ClearCommand = new RelayCommand(() =>
+            {
+                _category.Products.Clear();
+                OnPropertyChanged(nameof(Products));
+            });
+            IsExtendedCommand = new RelayCommand(() =>
+            {
+                Trace.WriteLine("adasd");
+            });
+        }
+
+        public string Name
+        {
+            get => _category.Name;
+            set
+            {
+                if (_category.Name != value)
+                {
+                    _category.Name = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        public ObservableCollection<ProductViewModel> Products
+        {
+            get => _category.Products;
+            set
+            {
+                if (_category.Products != value)
+                {
+                    _category.Products = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        public void AddProduct(string name, string quantifier, int amount)
+        {
+            _category.AddProduct(new ProductViewModel(name, quantifier, amount, _category));
+            OnPropertyChanged(nameof(Products));
+        }
+    }
+}

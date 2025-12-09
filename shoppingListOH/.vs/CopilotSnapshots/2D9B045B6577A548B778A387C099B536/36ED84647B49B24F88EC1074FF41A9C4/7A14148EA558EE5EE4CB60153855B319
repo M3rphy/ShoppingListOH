@@ -1,0 +1,56 @@
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using shoppingListOH.Models;
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace shoppingListOH.ViewModels
+{
+    class CategoryViewModel : ObservableObject
+    {
+        public Category _category;
+        public string Name
+        {
+            get => _category.Name;
+            set
+            {
+                if(_category.Name != value)
+                {
+                    _category.Name = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+        public ObservableCollection<ProductViewModel> Products
+        {
+            get => _category.Products;
+            set
+            {
+                if(_category.Products != value)
+                {
+                    _category.Products = value;
+                    sortProductsByBought();
+                    OnPropertyChanged();
+                }
+            }
+        }
+        public CategoryViewModel(string name)
+        {
+            Name = name;
+        }
+        public void sortProductsByBought()
+        {
+            Trace.WriteLine("Sorting products by IsBought...");
+            ObservableCollection<ProductViewModel> sortedProducts = new ObservableCollection<ProductViewModel>(
+                Products.OrderBy(p => p.IsBought)
+            );
+            Products = sortedProducts;
+            //OnPropertyChanged(nameof(Products));
+        }
+
+    }
+}
