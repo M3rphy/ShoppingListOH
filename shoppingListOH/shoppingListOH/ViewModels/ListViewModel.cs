@@ -176,7 +176,6 @@ namespace shoppingListOH.ViewModels
                 await App.Current.MainPage.DisplayAlert("Error","Podaj nazwe produktu","OK");
                 return;
             }
-            //Trace.WriteLine(_selectedShop);
 
             _selectedCategory.AddProduct(ProductName, _selectedQuantifier, ProductAmount,IsOptional,NewShopName, this);
             OnPropertyChanged(nameof(Categories));

@@ -128,7 +128,6 @@ namespace shoppingListOH.ViewModels
 
         public ProductViewModel(string name, string unit, int amount, bool optional, string shopName, CategoryViewModel parent, ListViewModel list)
         {
-            //Trace.WriteLine("ProductViewModel constructor called");
             _list = list;
             _parent = parent;
             _list.LoadAllProducts();
@@ -164,7 +163,6 @@ namespace shoppingListOH.ViewModels
         [RelayCommand]
         async Task SelectDateAsync()
         {
-            //_list.RefreshShopListView();
             _parent.SortProducts();
             IsBoughtShopView = !IsBought;
             Trace.WriteLine("SelectDateAsync called");

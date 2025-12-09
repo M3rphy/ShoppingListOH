@@ -68,16 +68,16 @@ namespace shoppingListOH.Models
                 Trace.WriteLine($"Error saving list: {ex}");
                 try
                 {
-                    // Pokaż alert na UI, przydatne podczas debugowania
                     MainThread.BeginInvokeOnMainThread(async () =>
                     {
                         if (Application.Current?.MainPage != null)
                             await Application.Current.MainPage.DisplayAlert("Save error", ex.Message, "OK");
                     });
                 }
-                catch { /* nie blokuj dalszego rzucania */ }
-
-                // Rzuć dalej, aby testy/tryb debug pokazały problem — usuń rzut po zdiagnozowaniu
+                catch (Exception alertEx)
+                {
+                    Trace.WriteLine($"Error showing alert: {alertEx}");
+                }
                 throw;
             }
         }
